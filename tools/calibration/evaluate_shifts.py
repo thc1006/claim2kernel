@@ -220,9 +220,13 @@ def main():
                                         "number is sloViolationIfAdmitted (the counterfactual if the guard were bypassed).",
             "coverageDegradation": "a COUNTERFACTUAL over rejected requests (bound quality if the guard were bypassed), "
                                    "not realized served coverage; positive = the bound would cover fewer shift requests.",
-            "contentionScope": "the contention shift is SATURATED load (gpu_busy in [0.64,0.80]); a MODERATE contention "
-                               "(gpu_busy ~0.5) contributes less to the Mahalanobis score and may not be flagged by the "
-                               "OOD guard alone -- the 100% detection is scoped to saturated contention.",
+            "contentionScope": (
+                "the contention shift is SATURATED load (gpu_busy in [%.2f,%.2f]); a MODERATE contention contributes "
+                "less to the Mahalanobis score and may not be flagged by the OOD guard alone -- the observed detection "
+                "is scoped to saturated contention." % tuple(results["contention"]["busyRange"])
+                if results.get("contention", {}).get("busyRange")
+                else "the contention shift is saturated load; a MODERATE contention may not be flagged by the OOD "
+                     "guard alone -- the observed detection is scoped to saturated contention."),
         },
         "rawDataLinkage": "computed from the shift CSV rows and the calibrated profile guards",
     }

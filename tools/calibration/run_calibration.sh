@@ -33,7 +33,7 @@ SEED="${SEED:-20260821}"
 SEED_SHAPE=$(( SEED + 10000000 ))
 SEED_CONT=$(( SEED + 20000000 ))
 # The certificate is calibrated to bound-content 0.98 (>= the certified coverage
-# 0.95) so the strict cluster-LCB gate is reproducibly met; the coverage CLAIM
+# 0.95) so the observed-coverage gate is reproducibly met; the coverage CLAIM
 # stays 0.95 and the residual bound is only ever MORE conservative, never looser.
 COVERAGE=0.95
 BOUND_CONTENT=0.98

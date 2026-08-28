@@ -34,13 +34,15 @@ the task requires:
     bootstrap lower bound and the row-i.i.d. Clopper-Pearson are REPORTED as honest
     sampling uncertainty -- but issuance does NOT gate on the cluster-LCB. That LCB is
     a STRICTER clustering-robust check, but at ~45 test sessions it is dominated by
-    sampling noise: it rejects a large fraction of correctly-calibrated bounds
-    (verified across fresh seeds: the OOD cluster-LCB swung ~0.948..0.982 while the
-    observed point moved ~0.003). Clustering robustness is instead carried by the
-    DESIGN-EFFECT-ADJUSTED pre-data bound (effective n = n / DEFF, DEFF from the
-    residual ICC); when a cluster-LCB dips below the certified coverage the certificate
-    stamps a coverageCaveat. The pre-data tolerance bound is the guarantee; the
-    independent test validates it.
+    sampling noise: at the calibration content (no margin) it sits a CI half-width
+    below the observed coverage and lands below target on most runs, and even with
+    margin the OOD cluster-LCB stays noisy enough to dip below target on some fresh
+    seeds and fail-close a correctly-calibrated bound. The observed point is far more
+    stable and clears the target with margin, so it is the gate. Clustering robustness
+    is instead carried by the DESIGN-EFFECT-ADJUSTED pre-data bound (effective n =
+    n / DEFF, DEFF from the residual ICC); when a cluster-LCB dips below the certified
+    coverage the certificate stamps a coverageCaveat. The pre-data tolerance bound is
+    the guarantee; the independent test validates it.
   * MARGINAL vs CONDITIONAL coverage are reported separately (conformal guarantees
     marginal only).
 

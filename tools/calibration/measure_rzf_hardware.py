@@ -53,7 +53,7 @@ CALIBRATION_CONTENTION = [
     ("c0-idle", None, 0.0), ("c1", 6, 12.0), ("c2", 8, 6.0),
     ("c3", 12, 2.5), ("c4", 16, 1.0), ("c5", 24, 0.4),
 ]
-SHIFT_CONTENTION = [("saturated", 48, 0.0)]  # gpu_busy beyond the 0.8 envelope
+SHIFT_CONTENTION = [("saturated", 48, 0.0)]  # saturating load; drives gpu_busy toward/at the 0.8 envelope
 
 
 def now_ns() -> int:
@@ -304,7 +304,8 @@ def main():
                     except Exception:
                         stressor.kill()
 
-        # Cold-start samples (fresh context each) -- retained, analysed separately.
+        # Cold-start samples (fresh context each) -- retained in the full table,
+        # excluded from the calibration splits.
         cold_rng = np.random.default_rng(args.seed + 7)
         for c in range(0 if args.smoke else args.cold):
             b, u, n = random_shape(cold_rng, "calibration")
