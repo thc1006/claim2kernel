@@ -94,3 +94,37 @@ A publishable evaluation should include:
 
 Report false-accept and false-reject rates separately. Do not summarize OOD
 quality with only the inlier coverage target.
+
+## 7. Hardware calibration tooling
+
+`tools/calibration/` implements sections 1-6 against real hardware and seals the
+result. `measure_rzf_hardware.py` collects per-sample latency and numerical error by
+running the kernel under measured contention over continuous random in-envelope
+shapes, grouped by measurement session. `certify_rzf.py` fits, calibrates, and tests
+as above and emits a `KernelProfile`; `evaluate_shifts.py` produces the section 6
+matrix; `report_certificate.py` links every number back to the measurement table by
+digest; `run_calibration.sh` runs the whole chain and signs the profile. Raw
+measurements are retained and regenerable, never synthetic.
+
+Two refinements over the bare description in section 3:
+
+- **Calibration margin.** The tolerance bound is calibrated to a content
+  (`--bound-content`, default `coverage + 0.03`) at or above the certified coverage
+  claim (`--coverage`). Because a bound calibrated to content *c* yields test coverage
+  approximately *c*, a gate placed exactly at the certified coverage is a coin flip on
+  measurement noise; the margin lifts the observed point clear of the target so the
+  section-3 gate is reproducible. The residual bound only moves in the more
+  conservative direction, and the certified claim is never lowered.
+
+- **Design-effect adjustment for clustering.** Calibration rows are correlated within
+  a session (for example, a per-session contention level feeds the Mahalanobis
+  distance, so OOD scores cluster more strongly than latency residuals). The tolerance
+  order statistic is chosen on the effective sample size `n / DEFF`, where
+  `DEFF = 1 + (m0 - 1) * ICC` from the by-session intra-class correlation. This
+  recovers the i.i.d. bound when ICC is zero and is more conservative otherwise,
+  keeping the guarantee clustering-robust. The session cluster-bootstrap and
+  Clopper-Pearson lower bounds are reported as sampling uncertainty; a coverage caveat
+  is recorded on the profile when a cluster bound falls below the certified coverage.
+
+The reference measurements here are an sm_61 CUDA baseline on a non-target GPU; the
+report marks target-GPU, Mojo, container, and physical driver-swap results as NOT RUN.
